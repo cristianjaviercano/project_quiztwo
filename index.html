@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Creation Steps Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-gradient: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --success: #10B981;
+            --error: #EF4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            padding: 1rem;
+        }
+
+        .container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 0.5rem;
+            background-color: #e5e7eb;
+            border-radius: 9999px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2.question {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option-btn {
+            background-color: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background-color: #f5f3ff;
+            transform: scale(1.02);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .option-btn.selected {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .option-btn.correct {
+            background-color: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .option-btn.wrong {
+            background-color: var(--error);
+            color: white;
+            border-color: var(--error);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-family: inherit;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+        }
+
+        .result-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 1rem 0;
+        }
+        
+        #feedback {
+            margin-top: 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            min-height: 1.5rem;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        #feedback.show {
+            opacity: 1;
+        }
+        
+        .feedback-correct { color: var(--success); }
+        .feedback-wrong { color: var(--error); }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Project Planning Mastery</h1>
+        <p class="subtitle">Test your knowledge on the steps to create a project</p>
+
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div id="quiz-body">
+            <!-- Questions will be dynamically inserted here -->
+        </div>
+
+        <div id="feedback"></div>
+
+        <div class="controls">
+            <button id="next-btn" class="btn" disabled>Next Question</button>
+        </div>
+
+        <div id="result-container" class="result-container">
+            <h2>Quiz Completed!</h2>
+            <div class="score" id="score-display">0/0</div>
+            <p id="result-message"></p>
+            <button class="btn" style="margin-top: 2rem;" onclick="location.reload()">Restart Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Which of the following is NOT one of the 5 key questions in project planning?",
+                options: ["What needs to be done?", "Where will it be done?", "Who will do it?", "How much will it cost?"],
+                correct: 1
+            },
+            {
+                question: "What is the primary purpose of the 'Organizational Study' in project formulation?",
+                options: [
+                    "To analyze demand, supply, and commercialization",
+                    "To establish the legal framework",
+                    "To define the administrative structure, roles, and functions",
+                    "To determine the location and size of the project"
+                ],
+                correct: 2
+            },
+            {
+                question: "During which pre-investment stage do you use ONLY secondary information (no field research) to discard unviable options?",
+                options: ["Idea", "Profile", "Pre-feasibility", "Feasibility"],
+                correct: 1
+            },
+            {
+                question: "What marks the conclusion of the 'Execution/Investment' phase?",
+                options: [
+                    "Creating the definitive design",
+                    "Commissioning (startup) and testing installed capacity",
+                    "Evaluating the project's real impact",
+                    "Selecting the best project alternative"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which formulation study focuses on 'how much, where, how, and with what' the product will be produced?",
+                options: ["Market Study", "Legal Study", "Technical Study", "Organizational Study"],
+                correct: 2
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let hasAnswered = false;
+
+        const quizBody = document.getElementById('quiz-body');
+        const nextBtn = document.getElementById('next-btn');
+        const progress = document.getElementById('progress');
+        const resultContainer = document.getElementById('result-container');
+        const scoreDisplay = document.getElementById('score-display');
+        const resultMessage = document.getElementById('result-message');
+        const feedback = document.getElementById('feedback');
+
+        function loadQuestion() {
+            hasAnswered = false;
+            nextBtn.disabled = true;
+            nextBtn.textContent = currentQuestion === quizData.length - 1 ? "Finish Quiz" : "Next Question";
+            feedback.className = "";
+            feedback.classList.remove('show');
+
+            // Update Progress
+            progress.style.width = \`\${(currentQuestion / quizData.length) * 100}%\`;
+
+            const q = quizData[currentQuestion];
+            quizBody.innerHTML = \`
+                <div class="question-container active">
+                    <h2 class="question">Question \${currentQuestion + 1}: \${q.question}</h2>
+                    <div class="options">
+                        \${q.options.map((opt, index) => \`
+                            <button class="option-btn" onclick="selectOption(\${index}, this)">
+                                \${opt}
+                            </button>
+                        \`).join('')}
+                    </div>
+                </div>
+            \`;
+        }
+
+        function selectOption(index, element) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            const correctIndex = quizData[currentQuestion].correct;
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (index === correctIndex) {
+                element.classList.add('correct');
+                score++;
+                feedback.textContent = "Correct! Well done.";
+                feedback.className = "feedback-correct show";
+            } else {
+                element.classList.add('wrong');
+                buttons[correctIndex].classList.add('correct');
+                feedback.textContent = "Incorrect. The correct answer is highlighted.";
+                feedback.className = "feedback-wrong show";
+            }
+
+            nextBtn.disabled = false;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        function showResults() {
+            quizBody.style.display = 'none';
+            nextBtn.style.display = 'none';
+            feedback.style.display = 'none';
+            progress.style.width = '100%';
+            resultContainer.classList.add('active');
+            
+            scoreDisplay.textContent = \`\${score}/\${quizData.length}\`;
+            
+            const percentage = score / quizData.length;
+            if (percentage === 1) {
+                resultMessage.textContent = "Perfect! You're a project planning master. 🎉";
+            } else if (percentage >= 0.6) {
+                resultMessage.textContent = "Great job! You have a solid understanding. 👍";
+            } else {
+                resultMessage.textContent = "Good try! Review the material and try again. 📚";
+            }
+        }
+
+        // Initialize
+        loadQuestion();
+    </script>
+</body>
+</html>
